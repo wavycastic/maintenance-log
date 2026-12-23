@@ -33,14 +33,14 @@ jobs:
 
             if (mode === 'create') {
               const questions = [
-                { title: "How do you design idempotent REST endpoints for payment or order creation?", body: "Where should the Idempotency-Key live, how long do you store it, and how do you handle a retry that arrives while the first request is still in flight?" },
-                { title: "Why does an index sometimes make a query slower, and how do you spot it with EXPLAIN?", body: "Cover low selectivity, index-only scans not covering selected columns, bloat, correlated subqueries and planner row estimate errors." },
-                { title: "How do you structure feature flags so removing a flag does not become forgotten debt?", body: "Discuss flag ownership, expiry dates, audit jobs, naming conventions, and the difference between release, experiment and ops flags." },
-                { title: "What is the difference between optimistic and pessimistic locking, and when is each a bad fit?", body: "Compare version columns, SELECT FOR UPDATE, conflict retry loops and hotspot contention on a single row." },
-                { title: "How do you make a Go HTTP server shut down gracefully without dropping in-flight requests?", body: "Cover signal handling, srv.Shutdown with context timeout, idempotent handlers during shutdown, and closing database pools after the server stops." },
-                { title: "Why does floating point money produce wrong totals and how do you model currency in a database?", body: "Explain decimal/numeric types, integer minor units, rounding policy, allocation of remainder cents, and JSON serialization pitfalls." },
-                { title: "How do you debug a memory leak in a long-running Python service in production?", body: "Tools like tracemalloc, objgraph, py-spy, gc stats; common causes such as global caches, unclosed sessions, closures, and reference cycles." },
-                { title: "What are the trade-offs between WebSockets, Server-Sent Events and long polling for live notifications?", body: "Consider proxies/timeouts, reconnection, auth, scaling across multiple nodes, ordering and payload direction." }
+                { title: "How do you handle schema migrations in a zero-downtime blue-green deployment?", body: "Which migrations are safe to run before the new code, which must wait, and how do you keep old and new versions compatible during the switch?" },
+                { title: "What does a reverse proxy need to preserve for OAuth redirects and cookies to work?", body: "Cover X-Forwarded-Proto/Host/Port, Secure and SameSite cookie flags, redirect URI consistency and proxy trust settings." },
+                { title: "How do you avoid unbounded growth in a Kafka consumer group's lag and rebalance storms?", body: "Discuss max.poll.interval, session.timeout, cooperative sticky assignor, partitions vs consumers, and processing time budgets." },
+                { title: "How do you validate a user-supplied regex safely in a backend service?", body: "Explain catastrophic backtracking / ReDoS, timeout options, RE2 vs PCRE, input length limits and pattern linting." },
+                { title: "What is the difference between a mutex, a semaphore and a channel for concurrency control?", body: "Explain ownership, buffering, fairness, cancellation, and typical mistakes in Go and Rust." },
+                { title: "How do you implement cursor-based pagination correctly with stable ordering and deletes?", body: "Compare offset/limit with keyset pagination, handling ties with composite cursor (created_at, id), and returning total counts cheaply." },
+                { title: "When does a CDN cache an authenticated response by mistake and how do you prevent it?", body: "Discuss Cache-Control private/no-store, Vary headers, surrogate keys, cache poisoning, and cookies at the edge." },
+                { title: "How do you design a retry-safe webhook consumer when the sender may deliver duplicates or out of order?", body: "Cover signature verification, delivery id dedupe, idempotent handlers, ordering per resource and dead-letter queues." }
               ];
               for (const q of questions) {
                 const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url } } }`;
