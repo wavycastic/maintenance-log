@@ -33,14 +33,14 @@ jobs:
 
             if (mode === 'create') {
               const questions = [
-                { title: "How do you choose between gRPC, GraphQL and REST for an internal service-to-service API?", body: "Cover schema evolution, streaming, browser exposure, tooling, latency overhead and operational complexity." },
-                { title: "What breaks when you run a database transaction across two microservices and how do you replace it?", body: "Explain sagas, compensation, outbox, eventual consistency and when a shared database is actually acceptable." },
-                { title: "How do you make localStorage state reliable across tabs in a single-page app?", body: "Discuss the storage event, BroadcastChannel, versioning, quota errors and testability." },
-                { title: "How should a long-running job report progress to clients without polling the database on every request?", body: "Compare SSE, WebSockets, Redis pub/sub and polling intervals; cover horizontal scaling and missed events." },
-                { title: "Why is container memory usage higher than the sum of processes and how do you limit it correctly?", body: "Explain cgroups v2 limits, page cache, working set, Node/Python runtime overhead and OOMKilled behavior." },
-                { title: "What is the correct way to version a public REST API without breaking old clients?", body: "Discuss URL vs header versioning, additive changes, deprecation headers, sunset policy and client capability negotiation." },
-                { title: "How do you prevent duplicate cron executions when running scheduled jobs on multiple replicas?", body: "Cover leader election, database advisory locks, Kubernetes CronJob concurrencyPolicy, idempotent jobs and clock drift." },
-                { title: "What are practical strategies for debugging intermittent failures in CI that do not reproduce locally?", body: "Cover flaky test quarantine, logging artifacts, deterministic seeds, resource limits, network mocks and sharding." }
+                { title: "How do you implement rate limiting for an API with multiple gateway nodes?", body: "Compare token bucket, sliding window and leaky bucket; Redis-backed counters vs local limits; handling clock skew and Redis outages." },
+                { title: "What is the difference between a process, a thread and a coroutine, and when does each make sense?", body: "Explain address space sharing, scheduling, context-switch cost, blocking I/O and memory overhead." },
+                { title: "How should secrets be injected into containers in production?", body: "Compare env vars, mounted files, external secret stores/CSI, workload identity, and rotation; why secrets in image layers are bad." },
+                { title: "How do you design a search endpoint with typo tolerance that stays fast on a million rows?", body: "Discuss trigram indexes, full-text search, dedicated engines, ranking, pagination and cache invalidation." },
+                { title: "Why do database migrations cause lock queues and how do you run them safely on a busy table?", body: "Explain lock_timeout, CONCURRENTLY, NOT VALID constraints, batching and monitoring pg_locks." },
+                { title: "How do you make a JavaScript/TypeScript monorepo build incremental without stale artifacts?", body: "Discuss project references, task caching, content hashing, dependency graph and CI remote cache." },
+                { title: "What should a health check endpoint actually verify in a containerized service?", body: "Compare liveness, readiness and startup probes; checking dependencies and avoiding cascading restarts." },
+                { title: "How do you handle file descriptor exhaustion in a high-throughput network service?", body: "Cover ulimit, leak detection in /proc, connection pooling, graceful overload and monitoring." }
               ];
               for (const q of questions) {
                 const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url } } }`;
