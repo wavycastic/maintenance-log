@@ -33,14 +33,14 @@ jobs:
 
             if (mode === 'create') {
               const questions = [
-                { title: "How do you choose a cache invalidation strategy for a read-heavy web app?", body: "Compare TTL, write-through, explicit delete on write, versioned keys, and pub/sub invalidation; discuss stampede and consistency." },
-                { title: "Why does a Docker build ignore .dockerignore or copy unexpected files, and how do you keep the context small?", body: "Explain context upload, .dockerignore matching, build secrets, layer cache invalidation and multi-stage builds." },
-                { title: "What is the right way to handle timezones in a calendar or booking system?", body: "Cover storing instants in UTC, timezone ids (IANA), DST transitions, recurring events and user-local display." },
-                { title: "How do you structure error handling in a Node.js or Python service so failures are actionable?", body: "Discuss error types, retries, correlation ids, structured logs, user-facing messages and avoiding swallowed exceptions." },
-                { title: "When should you use a materialized view or denormalized read model?", body: "Cover refresh strategies, staleness tolerance, write amplification, and query performance trade-offs." },
-                { title: "How do you run end-to-end tests against a real database without making CI slow and flaky?", body: "Compare Testcontainers, ephemeral schemas, transactional tests, seeding, parallel workers and migration reuse." },
-                { title: "What are the pitfalls of large language model generated code in production repositories?", body: "Cover unreviewed dependencies, license/security, tests, hallucinated APIs, maintainability and review policy." },
-                { title: "How do you debug high CPU usage in a production Java or Go service without stopping it?", body: "Tools: top/pidstat, pprof, async-profiler/JFR, thread dumps, flame graphs, and safe sampling in production." }
+                { title: "How do you prevent a backup restore from failing because of missing roles, extensions or sequences?", body: "Walk through what pg_dump includes and excludes, global objects, extensions, sequence values, and testing restore drills." },
+                { title: "What is the difference between EOF, FIN, RST and half-closed TCP connections?", body: "Explain graceful shutdown vs abort, TIME_WAIT, keepalive, and how applications detect peer close during reads/writes." },
+                { title: "How do you make a webhook sender with at-least-once delivery and signing key rotation?", body: "Cover retry schedule, per-attempt signing, timestamp/nonce, new key overlap and receiver verification." },
+                { title: "Why does JSON serialization become a CPU bottleneck and how do you speed it up in Go, Java or Node?", body: "Discuss reflection/codegen, streaming, avoiding intermediate maps/strings, compression trade-offs and profiling." },
+                { title: "How do you design audit logging for a multi-tenant admin panel without slowing writes?", body: "Cover append-only storage, batching/async, immutability/hash chain, PII redaction, retention and querying." },
+                { title: "What are the trade-offs of using UUIDs vs auto-increment IDs as primary keys?", body: "Discuss index locality, B-tree fragmentation, UUIDv4 vs UUIDv7/ULID, sharding, enumeration and migration." },
+                { title: "How do you safely allow users to upload and preview SVG or HTML files without XSS?", body: "Cover sanitization, serving from isolated origin, CSP, Content-Disposition, MIME sniffing, and image rasterization." },
+                { title: "How do you debug a Kubernetes pod stuck in CrashLoopBackOff or Pending?", body: "Cover kubectl describe/events/logs/previous, resource requests and scheduling, probes, image pull, config/secrets, PVCs and exit codes." }
               ];
               for (const q of questions) {
                 const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url } } }`;
