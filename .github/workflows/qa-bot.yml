@@ -1,0 +1,76 @@
+name: qa-bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "create or accept"
+        required: true
+        default: "create"
+
+permissions:
+  contents: read
+  discussions: write
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Manage Q&A discussions
+        uses: actions/github-script@v7
+        env:
+          MODE: ${{ github.event.inputs.mode }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const mode = process.env.MODE;
+            const repoQuery = `query($owner:String!,$repo:String!){ repository(owner:$owner,name:$repo){ id discussionCategories(first:20){ nodes{ id name isAnswerable } } } }`;
+            const repoData = await github.graphql(repoQuery, { owner, repo });
+            const category = repoData.repository.discussionCategories.nodes.find(c => c.name === 'Q&A' && c.isAnswerable);
+            if (!category) throw new Error('Q&A category not found');
+
+            if (mode === 'create') {
+              const questions = [
+                {
+                  title: "How should a GitHub Actions workflow cache dependencies without using a stale lockfile?",
+                  body: [
+                    "When caching pip, npm or Cargo downloads in GitHub Actions, what cache key fields do you include so that a dependency change always misses the cache, and what restore-keys do you use for partial fallback?",
+                    "",
+                    "What are the failure modes to watch for when the cache is shared across branches or pull requests?"
+                  ].join("\n")
+                },
+                {
+                  title: "What is the difference between a merge commit and a squash merge for a small team's main branch?",
+                  body: [
+                    "For a small team using short-lived feature branches and protected main, when would you choose a merge commit versus a squash merge?",
+                    "",
+                    "Consider history readability, reverting a change, bisecting a regression, and preserving individual commits with their context."
+                  ].join("\n")
+                }
+              ];
+              for (const q of questions) {
+                const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url author{login} } } }`;
+                const result = await github.graphql(mutation, { repoId: repoData.repository.id, categoryId: category.id, title: q.title, body: q.body });
+                core.info(`Created #${result.createDiscussion.discussion.number} by ${result.createDiscussion.discussion.author.login}: ${result.createDiscussion.discussion.url}`);
+                await new Promise(r => setTimeout(r, 3000));
+              }
+            } else if (mode === 'accept') {
+              const query = `query($owner:String!,$repo:String!){ repository(owner:$owner,name:$repo){ discussions(first:20, orderBy:{field:CREATED_AT,direction:DESC}){ nodes{ id number title author{login} answer{id} comments(first:20){ nodes{ id author{login} } } } } } }`;
+              const data = await github.graphql(query, { owner, repo });
+              let marked = 0;
+              for (const d of data.repository.discussions.nodes) {
+                if (d.answer) continue;
+                if (d.author?.login !== 'github-actions') continue;
+                const comment = d.comments.nodes.find(c => c.author?.login === owner);
+                if (!comment) continue;
+                await github.graphql(`mutation($id:ID!){ markDiscussionCommentAsAnswer(input:{id:$id}){ discussion{ number url } } }`, { id: comment.id });
+                core.info(`Marked answer on #${d.number}`);
+                marked++;
+                await new Promise(r => setTimeout(r, 3000));
+              }
+              core.info(`Marked ${marked} answers`);
+            } else {
+              throw new Error(`Unknown mode: ${mode}`);
+            }
