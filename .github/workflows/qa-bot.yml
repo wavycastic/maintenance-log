@@ -33,14 +33,14 @@ jobs:
 
             if (mode === 'create') {
               const questions = [
-                { title: "How do you implement rate limiting for an API with multiple gateway nodes?", body: "Compare token bucket, sliding window and leaky bucket; Redis-backed counters vs local limits; handling clock skew and Redis outages." },
-                { title: "What is the difference between a process, a thread and a coroutine, and when does each make sense?", body: "Explain address space sharing, scheduling, context-switch cost, blocking I/O and memory overhead." },
-                { title: "How should secrets be injected into containers in production?", body: "Compare env vars, mounted files, external secret stores/CSI, workload identity, and rotation; why secrets in image layers are bad." },
-                { title: "How do you design a search endpoint with typo tolerance that stays fast on a million rows?", body: "Discuss trigram indexes, full-text search, dedicated engines, ranking, pagination and cache invalidation." },
-                { title: "Why do database migrations cause lock queues and how do you run them safely on a busy table?", body: "Explain lock_timeout, CONCURRENTLY, NOT VALID constraints, batching and monitoring pg_locks." },
-                { title: "How do you make a JavaScript/TypeScript monorepo build incremental without stale artifacts?", body: "Discuss project references, task caching, content hashing, dependency graph and CI remote cache." },
-                { title: "What should a health check endpoint actually verify in a containerized service?", body: "Compare liveness, readiness and startup probes; checking dependencies and avoiding cascading restarts." },
-                { title: "How do you handle file descriptor exhaustion in a high-throughput network service?", body: "Cover ulimit, leak detection in /proc, connection pooling, graceful overload and monitoring." }
+                { title: "How do you choose a cache invalidation strategy for a read-heavy web app?", body: "Compare TTL, write-through, explicit delete on write, versioned keys, and pub/sub invalidation; discuss stampede and consistency." },
+                { title: "Why does a Docker build ignore .dockerignore or copy unexpected files, and how do you keep the context small?", body: "Explain context upload, .dockerignore matching, build secrets, layer cache invalidation and multi-stage builds." },
+                { title: "What is the right way to handle timezones in a calendar or booking system?", body: "Cover storing instants in UTC, timezone ids (IANA), DST transitions, recurring events and user-local display." },
+                { title: "How do you structure error handling in a Node.js or Python service so failures are actionable?", body: "Discuss error types, retries, correlation ids, structured logs, user-facing messages and avoiding swallowed exceptions." },
+                { title: "When should you use a materialized view or denormalized read model?", body: "Cover refresh strategies, staleness tolerance, write amplification, and query performance trade-offs." },
+                { title: "How do you run end-to-end tests against a real database without making CI slow and flaky?", body: "Compare Testcontainers, ephemeral schemas, transactional tests, seeding, parallel workers and migration reuse." },
+                { title: "What are the pitfalls of large language model generated code in production repositories?", body: "Cover unreviewed dependencies, license/security, tests, hallucinated APIs, maintainability and review policy." },
+                { title: "How do you debug high CPU usage in a production Java or Go service without stopping it?", body: "Tools: top/pidstat, pprof, async-profiler/JFR, thread dumps, flame graphs, and safe sampling in production." }
               ];
               for (const q of questions) {
                 const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url } } }`;
