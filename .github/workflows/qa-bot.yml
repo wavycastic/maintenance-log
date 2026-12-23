@@ -34,38 +34,42 @@ jobs:
             if (mode === 'create') {
               const questions = [
                 {
-                  title: "How do you evict stale entries from an in-process LRU cache without scanning it?",
-                  body: "What data structure do you use so lookups and evictions are O(1), and how do you make it safe under concurrent access without a global lock?"
+                  title: "Why does a TLS certificate chain validate in the browser but fail in curl on the same host?",
+                  body: "What usually differs between the system trust store, the browser's bundled roots, and the server's intermediate chain, and how do you diagnose it with openssl s_client?"
                 },
                 {
-                  title: "What is the safest way to rename a SQL column on a large production table with zero downtime?",
-                  body: "Walk through expand/contract migration when the old and new code are deployed side by side, including backfill batching and rollback."
+                  title: "How do you make a Python package's CLI entry point work without polluting the global environment?",
+                  body: "Compare pipx, uv tool install, and a venv with an editable install. What does each do with dependencies and isolation?"
                 },
                 {
-                  title: "How do you bound memory usage when streaming a huge JSON file in Node.js?",
-                  body: "Compare a streaming parser with incremental transforms against loading the whole document, and show how to handle backpressure."
+                  title: "What causes a PostgreSQL connection pool to exhaust under a slow query and how do you fix it?",
+                  body: "Explain what happens when pool size is small, requests queue, and timeouts cascade. Discuss statement_timeout, pool sizing, and connection proxies like PgBouncer."
                 },
                 {
-                  title: "When should a retry policy use jitter, and what does exponential backoff without jitter break?",
-                  body: "Explain the thundering herd problem on a shared dependency and compare full jitter with decorrelated jitter."
+                  title: "How do you decide between a message queue and a database outbox for reliable event delivery?",
+                  body: "When the database write and the broker publish must not diverge, compare two-phase commit, the transactional outbox pattern with a relay, and CDC."
                 },
                 {
-                  title: "How do you verify that a container image you built is reproducible?",
-                  body: "What build flags, pinned base images and metadata do you need so two builds on different machines produce the same digest, and what usually breaks it?"
+                  title: "What is the right way to handle file uploads in a REST API served behind a reverse proxy?",
+                  body: "Cover size limits at nginx/Ingress and in the app, streaming to object storage vs buffering to disk, content-type validation, and avoiding path traversal."
                 },
                 {
-                  title: "How should a CLI tool distinguish a broken pipe from a real write error?",
-                  body: "When stdout is piped to head, the reader closes early. How do you detect EPIPE/SIGPIPE cleanly on POSIX and Windows and exit without a stack trace?"
+                  title: "Why does 'git merge' sometimes create conflicts that 'git rebase' does not, and vice versa?",
+                  body: "Explain recursive/ort merge bases vs replaying commits one at a time, and when rerere or a merge strategy helps."
+                },
+                {
+                  title: "How do you test a time-dependent function deterministically across C++, Rust, and Python?",
+                  body: "Compare dependency-injected clock classes, freezegun/time-machine in Python, fake time in Rust (tokio::time::pause), and passing a time provider in C++."
                 }
               ];
               for (const q of questions) {
                 const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url author{login} } } }`;
                 const result = await github.graphql(mutation, { repoId: repoData.repository.id, categoryId: category.id, title: q.title, body: q.body });
-                core.info(`Created #${result.createDiscussion.discussion.number} by ${result.createDiscussion.discussion.author.login}: ${result.createDiscussion.discussion.url}`);
+                core.info(`Created #${result.createDiscussion.discussion.number}: ${result.createDiscussion.discussion.url}`);
                 await new Promise(r => setTimeout(r, 4000));
               }
             } else if (mode === 'accept') {
-              const query = `query($owner:String!,$repo:String!){ repository(owner:$owner,name:$repo){ discussions(first:30, orderBy:{field:CREATED_AT,direction:DESC}){ nodes{ id number title author{login} answer{id} comments(first:20){ nodes{ id author{login} } } } } } }`;
+              const query = `query($owner:String!,$repo:String!){ repository(owner:$owner,name:$repo){ discussions(first:50, orderBy:{field:CREATED_AT,direction:DESC}){ nodes{ id number title author{login} answer{id} comments(first:20){ nodes{ id author{login} } } } } } }`;
               const data = await github.graphql(query, { owner, repo });
               let marked = 0;
               for (const d of data.repository.discussions.nodes) {
