@@ -33,43 +33,23 @@ jobs:
 
             if (mode === 'create') {
               const questions = [
-                {
-                  title: "Why does a TLS certificate chain validate in the browser but fail in curl on the same host?",
-                  body: "What usually differs between the system trust store, the browser's bundled roots, and the server's intermediate chain, and how do you diagnose it with openssl s_client?"
-                },
-                {
-                  title: "How do you make a Python package's CLI entry point work without polluting the global environment?",
-                  body: "Compare pipx, uv tool install, and a venv with an editable install. What does each do with dependencies and isolation?"
-                },
-                {
-                  title: "What causes a PostgreSQL connection pool to exhaust under a slow query and how do you fix it?",
-                  body: "Explain what happens when pool size is small, requests queue, and timeouts cascade. Discuss statement_timeout, pool sizing, and connection proxies like PgBouncer."
-                },
-                {
-                  title: "How do you decide between a message queue and a database outbox for reliable event delivery?",
-                  body: "When the database write and the broker publish must not diverge, compare two-phase commit, the transactional outbox pattern with a relay, and CDC."
-                },
-                {
-                  title: "What is the right way to handle file uploads in a REST API served behind a reverse proxy?",
-                  body: "Cover size limits at nginx/Ingress and in the app, streaming to object storage vs buffering to disk, content-type validation, and avoiding path traversal."
-                },
-                {
-                  title: "Why does 'git merge' sometimes create conflicts that 'git rebase' does not, and vice versa?",
-                  body: "Explain recursive/ort merge bases vs replaying commits one at a time, and when rerere or a merge strategy helps."
-                },
-                {
-                  title: "How do you test a time-dependent function deterministically across C++, Rust, and Python?",
-                  body: "Compare dependency-injected clock classes, freezegun/time-machine in Python, fake time in Rust (tokio::time::pause), and passing a time provider in C++."
-                }
+                { title: "How do you design idempotent REST endpoints for payment or order creation?", body: "Where should the Idempotency-Key live, how long do you store it, and how do you handle a retry that arrives while the first request is still in flight?" },
+                { title: "Why does an index sometimes make a query slower, and how do you spot it with EXPLAIN?", body: "Cover low selectivity, index-only scans not covering selected columns, bloat, correlated subqueries and planner row estimate errors." },
+                { title: "How do you structure feature flags so removing a flag does not become forgotten debt?", body: "Discuss flag ownership, expiry dates, audit jobs, naming conventions, and the difference between release, experiment and ops flags." },
+                { title: "What is the difference between optimistic and pessimistic locking, and when is each a bad fit?", body: "Compare version columns, SELECT FOR UPDATE, conflict retry loops and hotspot contention on a single row." },
+                { title: "How do you make a Go HTTP server shut down gracefully without dropping in-flight requests?", body: "Cover signal handling, srv.Shutdown with context timeout, idempotent handlers during shutdown, and closing database pools after the server stops." },
+                { title: "Why does floating point money produce wrong totals and how do you model currency in a database?", body: "Explain decimal/numeric types, integer minor units, rounding policy, allocation of remainder cents, and JSON serialization pitfalls." },
+                { title: "How do you debug a memory leak in a long-running Python service in production?", body: "Tools like tracemalloc, objgraph, py-spy, gc stats; common causes such as global caches, unclosed sessions, closures, and reference cycles." },
+                { title: "What are the trade-offs between WebSockets, Server-Sent Events and long polling for live notifications?", body: "Consider proxies/timeouts, reconnection, auth, scaling across multiple nodes, ordering and payload direction." }
               ];
               for (const q of questions) {
-                const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url author{login} } } }`;
+                const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url } } }`;
                 const result = await github.graphql(mutation, { repoId: repoData.repository.id, categoryId: category.id, title: q.title, body: q.body });
-                core.info(`Created #${result.createDiscussion.discussion.number}: ${result.createDiscussion.discussion.url}`);
+                core.info(`Created #${result.createDiscussion.discussion.number}`);
                 await new Promise(r => setTimeout(r, 4000));
               }
             } else if (mode === 'accept') {
-              const query = `query($owner:String!,$repo:String!){ repository(owner:$owner,name:$repo){ discussions(first:50, orderBy:{field:CREATED_AT,direction:DESC}){ nodes{ id number title author{login} answer{id} comments(first:20){ nodes{ id author{login} } } } } } }`;
+              const query = `query($owner:String!,$repo:String!){ repository(owner:$owner,name:$repo){ discussions(first:100, orderBy:{field:CREATED_AT,direction:DESC}){ nodes{ id number author{login} answer{id} comments(first:20){ nodes{ id author{login} } } } } } }`;
               const data = await github.graphql(query, { owner, repo });
               let marked = 0;
               for (const d of data.repository.discussions.nodes) {
@@ -80,7 +60,7 @@ jobs:
                 await github.graphql(`mutation($id:ID!){ markDiscussionCommentAsAnswer(input:{id:$id}){ discussion{ number url } } }`, { id: comment.id });
                 core.info(`Marked answer on #${d.number}`);
                 marked++;
-                await new Promise(r => setTimeout(r, 4000));
+                await new Promise(r => setTimeout(r, 3000));
               }
               core.info(`Marked ${marked} answers`);
             } else {
