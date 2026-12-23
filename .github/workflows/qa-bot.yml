@@ -34,30 +34,38 @@ jobs:
             if (mode === 'create') {
               const questions = [
                 {
-                  title: "How should a GitHub Actions workflow cache dependencies without using a stale lockfile?",
-                  body: [
-                    "When caching pip, npm or Cargo downloads in GitHub Actions, what cache key fields do you include so that a dependency change always misses the cache, and what restore-keys do you use for partial fallback?",
-                    "",
-                    "What are the failure modes to watch for when the cache is shared across branches or pull requests?"
-                  ].join("\n")
+                  title: "How do you evict stale entries from an in-process LRU cache without scanning it?",
+                  body: "What data structure do you use so lookups and evictions are O(1), and how do you make it safe under concurrent access without a global lock?"
                 },
                 {
-                  title: "What is the difference between a merge commit and a squash merge for a small team's main branch?",
-                  body: [
-                    "For a small team using short-lived feature branches and protected main, when would you choose a merge commit versus a squash merge?",
-                    "",
-                    "Consider history readability, reverting a change, bisecting a regression, and preserving individual commits with their context."
-                  ].join("\n")
+                  title: "What is the safest way to rename a SQL column on a large production table with zero downtime?",
+                  body: "Walk through expand/contract migration when the old and new code are deployed side by side, including backfill batching and rollback."
+                },
+                {
+                  title: "How do you bound memory usage when streaming a huge JSON file in Node.js?",
+                  body: "Compare a streaming parser with incremental transforms against loading the whole document, and show how to handle backpressure."
+                },
+                {
+                  title: "When should a retry policy use jitter, and what does exponential backoff without jitter break?",
+                  body: "Explain the thundering herd problem on a shared dependency and compare full jitter with decorrelated jitter."
+                },
+                {
+                  title: "How do you verify that a container image you built is reproducible?",
+                  body: "What build flags, pinned base images and metadata do you need so two builds on different machines produce the same digest, and what usually breaks it?"
+                },
+                {
+                  title: "How should a CLI tool distinguish a broken pipe from a real write error?",
+                  body: "When stdout is piped to head, the reader closes early. How do you detect EPIPE/SIGPIPE cleanly on POSIX and Windows and exit without a stack trace?"
                 }
               ];
               for (const q of questions) {
                 const mutation = `mutation($repoId:ID!,$categoryId:ID!,$title:String!,$body:String!){ createDiscussion(input:{repositoryId:$repoId,categoryId:$categoryId,title:$title,body:$body}){ discussion{ id number url author{login} } } }`;
                 const result = await github.graphql(mutation, { repoId: repoData.repository.id, categoryId: category.id, title: q.title, body: q.body });
                 core.info(`Created #${result.createDiscussion.discussion.number} by ${result.createDiscussion.discussion.author.login}: ${result.createDiscussion.discussion.url}`);
-                await new Promise(r => setTimeout(r, 3000));
+                await new Promise(r => setTimeout(r, 4000));
               }
             } else if (mode === 'accept') {
-              const query = `query($owner:String!,$repo:String!){ repository(owner:$owner,name:$repo){ discussions(first:20, orderBy:{field:CREATED_AT,direction:DESC}){ nodes{ id number title author{login} answer{id} comments(first:20){ nodes{ id author{login} } } } } } }`;
+              const query = `query($owner:String!,$repo:String!){ repository(owner:$owner,name:$repo){ discussions(first:30, orderBy:{field:CREATED_AT,direction:DESC}){ nodes{ id number title author{login} answer{id} comments(first:20){ nodes{ id author{login} } } } } } }`;
               const data = await github.graphql(query, { owner, repo });
               let marked = 0;
               for (const d of data.repository.discussions.nodes) {
@@ -68,7 +76,7 @@ jobs:
                 await github.graphql(`mutation($id:ID!){ markDiscussionCommentAsAnswer(input:{id:$id}){ discussion{ number url } } }`, { id: comment.id });
                 core.info(`Marked answer on #${d.number}`);
                 marked++;
-                await new Promise(r => setTimeout(r, 3000));
+                await new Promise(r => setTimeout(r, 4000));
               }
               core.info(`Marked ${marked} answers`);
             } else {
